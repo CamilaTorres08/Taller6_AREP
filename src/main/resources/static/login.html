@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" th:href="@{/styles/style.css}" />
+    <link rel="stylesheet" href="/styles/style.css" />
 </head>
 <body>
 <div id="loginScreen" class="gradient-bg login-container">
@@ -15,7 +15,7 @@
             <p class="text-white/80">Log in to your account</p>
         </div>
 
-        <form id="loginForm" class="space-y-6" th:action="@{/login}" method="post">
+        <form id="loginForm" class="space-y-6">
             <div>
                 <label for="username" class="block text-white/90 text-sm font-medium mb-2">
                     Username
@@ -50,17 +50,18 @@
             >
                 Log In
             </button>
-            <div th:if="${param.error}" class="text-red-200 mt-2">Invalid Credentials</div>
-            <div th:if="${param.logout}" class="text-green-200 mt-2">You have logged out</div>
+            <div id="msg-error" class="hidden text-red-300 mt-2">Invalid Credentials</div>
         </form>
 
         <div class="mt-6 text-center">
             <p class="text-white/80 text-sm">
                 ¿No tienes cuenta?
-                <a th:href="@{/register}" class="text-white font-medium hover:underline">Regístrate aquí</a>
+                <a href="/register.html" class="text-white font-medium hover:underline">Regístrate aquí</a>
             </p>
         </div>
     </div>
 </div>
+<script src="/scripts/login.js">
+</script>
 </body>
 </html>

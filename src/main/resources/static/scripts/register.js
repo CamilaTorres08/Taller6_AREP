@@ -1,5 +1,7 @@
+const API_BASE_URL = 'http://localhost:8080/api';
+
 async function fetchProperties(api, method = 'GET', body = null) {
-    const res = await fetch(api, {
+    const res = await fetch(API_BASE_URL+api, {
         method,
         headers: {
             "Content-Type": "application/json"
@@ -49,8 +51,7 @@ document.getElementById('registerForm').addEventListener('submit', async functio
         alert('La contraseña debe tener al menos 6 caracteres');
         return;
     }
-    console.log(name, password);
-    const res = await fetchProperties("/auth-register", "POST",
+    const res = await fetchProperties("/register", "POST",
         {
             username: name,
             password: password
@@ -64,4 +65,5 @@ document.getElementById('registerForm').addEventListener('submit', async functio
     window.location.href = 'login.html';
     document.getElementById('registerForm').reset();
 });
+
 

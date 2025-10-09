@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="https://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,10 +11,15 @@
     </style>
 </head>
 <body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <div id="loading" class="flex justify-center space-x-3">
+        <div class="w-4 h-4 bg-blue-600 rounded-full animate-bounce"></div>
+        <div class="w-4 h-4 bg-blue-600 rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+        <div class="w-4 h-4 bg-blue-600 rounded-full animate-bounce" style="animation-delay: 0.4s;"></div>
+    </div>
+    <div id="app" class="container mx-auto px-4 py-8 max-w-6xl hidden">
         <div class="flex gap-2 items-center">
-            <h1 th:inline="text">Hello <span th:remove="tag" sec:authentication="name">thymeleaf</span>!</h1>
-            <form th:action="@{/logout}" method="post">
+            <h1>Hello <span id="who">...</span>!</h1>
+            <form id="logoutForm">
                 <button
                         type="submit"
                         class="bg-red-500 text-white font-semibold p-2 rounded-lg"
@@ -228,9 +233,9 @@
             </div>
         </div>
     </div>
-    <script th:src="@{/scripts/script.js}">
+    <script src="/scripts/script.js">
     </script>
-    <script th:src="@{/scripts/load.js}"></script></body>
+    <script src="scripts/load.js"></script></body>
 </body>
 </html>
 

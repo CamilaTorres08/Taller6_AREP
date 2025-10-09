@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="https://www.thymeleaf.org">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar Sesión</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" th:href="@{/styles/style.css}" />
+    <link rel="stylesheet" href="/styles/style.css" />
 </head>
 <body>
 <div id="registerScreen" class="gradient-bg login-container">
@@ -69,7 +69,7 @@
         <div class="mt-6 text-center">
             <p class="text-white/80 text-sm">
                 ¿Ya tienes cuenta?
-                <a th:href="@{/login}" class="text-white font-medium hover:underline">Inicia sesión aquí</a>
+                <a href="/login.html" class="text-white font-medium hover:underline">Inicia sesión aquí</a>
             </p>
         </div>
     </div>
@@ -78,8 +78,8 @@
 
 </div>
 
-<script th:src="@{/scripts/register.js}">
+<script src="/scripts/register.js">
 </script>
-<script th:src="@{/scripts/load.js}"></script></body>
+<script src="/scripts/load.js"></script></body>
 </body>
 </html>

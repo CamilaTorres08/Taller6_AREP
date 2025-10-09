@@ -1,3 +1,4 @@
+const API_BASE_URL = 'http://localhost:8080/api';
 let currentPage = 0;
 const itemsPerPage = 2;
 let totalItems = 0;
@@ -10,21 +11,20 @@ const editModal = document.getElementById('editModal');
 const viewModal = document.getElementById('viewModal');
 const clearFilters = document.getElementById('clearFilters');
 const search = document.getElementById('searchBtn');
-const pagination = document.getElementById('pagination');
 const prevPage = document.getElementById('prevPage');
 const nextPage = document.getElementById('nextPage');
-const pageNumbers = document.getElementById('pageNumbers');
 const searchLocation = document.getElementById('searchLocation');
 const maxPrice = document.getElementById('maxPrice');
 const minSize = document.getElementById('minSize');
 
 async function fetchProperties(api, method = 'GET', body = null) {
-    const res = await fetch(api, {
+    const res = await fetch(API_BASE_URL+api, {
         method,
         headers: {
             "Content-Type": "application/json"
         },
-        ...(body && { body: JSON.stringify(body) })
+        ...(body && { body: JSON.stringify(body) }),
+        credentials: 'include'
     });
     return res;
 }
@@ -209,7 +209,6 @@ document.getElementById('editForm').addEventListener('submit', async function(e)
         showNotification('Error updating property: ' + data.detail, 'error');
         return;
     }
-    console.log(data);
     showNotification('Property updated successfully!', 'success');
     renderProperties();
     closeEditModal();
@@ -302,9 +301,40 @@ search.addEventListener('click', function() {
     currentPage = 0; 
     renderProperties();
 });
+document.getElementById('logoutForm').addEventListener('submit', async () => {
+    try {
+        const response = await fetchProperties("/auth/logout","POST")
+
+        if (response.ok) {
+            window.location.href = '/login.html';
+        }else{
+            const data = await res.json();
+            showNotification('An error occurred: '+data.detail,'error');
+        }
+    } catch (error) {
+        showNotification('An error occurred: '+error,'error');
+        console.error('Error:', error);
+    }
+});
+(async function init() {
+    try {
+        const r = await fetchProperties("/register/me");
+        if (!r.ok) {
+            location.replace('/login.html');
+            return;
+        }
+        showNotification('Login successful');
+        const me = await r.json();
+        document.getElementById("loading").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById('who').textContent = me.username;
+        renderProperties();
+    } catch (e) {
+        console.error(e);
+        location.href = '/login.html';
+    }
+})();
 
 
-// Initialize
-renderProperties();
 
 
