@@ -8,7 +8,7 @@ La aplicación sigue las mejores prácticas de seguridad y está diseñada para 
 
 ### Arquitectura del Sistema
 
-
+<img src=images/diagrama.png />
 
 - **Servidor 1 (Apache)**: Sirve el cliente HTML+JavaScript de forma asíncrona a través de conexiones TLS seguras
 - **Servidor 2 (Spring Framework)**: Maneja los servicios backend con endpoints RESTful protegidos por TLS
