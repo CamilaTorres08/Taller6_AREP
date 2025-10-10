@@ -340,8 +340,7 @@ sudo certbot certonly --standalone -d <dominio_back>.duckdns.org
 https://<miapp-backend>.duckdns.org
 ```
 
-
-https://github.com/user-attachments/assets/24df3f83-e8ec-4e3c-b517-908330d6aaa3
+[Video depliegue](https://pruebacorreoescuelaingeduco-my.sharepoint.com/:v:/g/personal/andrea_torres-g_mail_escuelaing_edu_co/Eav5QavgFFhChRvG4zv_wDkBfL8Oqnt30wMP2lglwHM-zg?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=PXLqwv)
 
 
 
