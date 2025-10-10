@@ -1,4 +1,4 @@
-# Taller 6 - Aplicación de Gestión de Propiedades con Arquitectura Segura
+# Diseño de aplicaciones seguras
 
 ## Introducción
 
@@ -8,7 +8,7 @@ La aplicación sigue las mejores prácticas de seguridad y está diseñada para 
 
 ### Arquitectura del Sistema
 
-La aplicación implementa una arquitectura de dos servidores con enfoque en seguridad:
+
 
 - **Servidor 1 (Apache)**: Sirve el cliente HTML+JavaScript de forma asíncrona a través de conexiones TLS seguras
 - **Servidor 2 (Spring Framework)**: Maneja los servicios backend con endpoints RESTful protegidos por TLS
@@ -31,15 +31,57 @@ La aplicación implementa una arquitectura de dos servidores con enfoque en segu
 ### Configuración de Seguridad
 ```java
 // Configuración de cookies seguras
-sessionCookieConfig.setHttpOnly(true);
-sessionCookieConfig.setSecure(true);
-sessionCookieConfig.setAttribute("SameSite", "None");
+@Bean
+public ServletContextInitializer servletContextInitializer() {
+    return servletContext -> {
+        SessionCookieConfig sessionCookieConfig = servletContext.getSessionCookieConfig();
+        sessionCookieConfig.setHttpOnly(true);
+        sessionCookieConfig.setSecure(true);
+        sessionCookieConfig.setName("JSESSIONID");
+        sessionCookieConfig.setPath("/");
+        sessionCookieConfig.setAttribute("SameSite", "None");
+    };
+}
 
 // Encriptación de contraseñas
 @Bean
 public PasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder(10);
 }
+
+// CORS 
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
+    configuration.setAllowedOrigins(Arrays.asList("http://localhost:8080"));
+    //configuration.setAllowedOrigins(Arrays.asList("https://taller6arepcamilatorres.duckdns.org"));
+    configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    configuration.setAllowedHeaders(Arrays.asList("*"));
+    configuration.setAllowCredentials(true);
+    configuration.setMaxAge(3600L);
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
+}
+
+// Autenticación 
+@Bean
+public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    http
+            .authorizeHttpRequests(requests -> requests
+                    .requestMatchers("/api/register", "/api/auth/login").permitAll()
+                    .requestMatchers("/api/**").authenticated()
+                    .anyRequest().permitAll()
+                    //...Ver archivo WebSecurityConfig
+            );
+}
+```
+#### Variables de Entorno Requeridas
+```bash
+SPRING_DATASOURCE_URL="jdbc:mysql://<ip>/properties?useSSL=false&serverTimezone=UTC"
+MYSQL_USER="your-username"
+MYSQL_PASSWORD="your-password"
 ```
 
 ## Tecnologías Utilizadas
@@ -100,7 +142,7 @@ src/
 
 1. **Clonar el repositorio**
 ```bash
-git clone <repository-url>
+git clone https://github.com/CamilaTorres08/Taller6_AREP.git
 cd Taller6_AREP
 ```
 
@@ -141,22 +183,36 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 ## Despliegue con Docker
 
-### Construir la imagen
+1. Construir la imagen
 ```bash
 mvn clean package
 docker build -t taller6-app .
 ```
 
-### Ejecutar el contenedor
+3. Subir la imagen al repositorio de Docker Hub
+
 ```bash
-docker run -p 8080:8080 taller6-app
+docker tag taller6-app <Nombre_del_repositorio>
+docker push <Nombre_del_repositorio>
 ```
 
 ## Despliegue en AWS
+Para configurar SSL, se debe crear dos dominios, uno para el servidor de Apache (frontend) y otro para 
+el backend (Springboot). 
+Para obtener el dominio, se usa [Duck DNS](https://www.duckdns.org/) y se especifica la IP pública de la EC2
+respectivamente. 
 
 ### Configuración del Servidor Apache (Frontend)
 
-1. **Instalar Apache**
+1. **Configurar Security Groups**
+
+```
+- Type: HTTP, Protocol: TCP, Port: 80, Source: 0.0.0.0/0
+- Type: HTTPS, Protocol: TCP, Port: 443, Source: 0.0.0.0/0
+```
+
+2. **Instalar Apache**
+
 ```bash
 sudo yum update -y
 sudo yum install -y httpd
@@ -164,32 +220,126 @@ sudo systemctl start httpd
 sudo systemctl enable httpd
 ```
 
-2. **Configurar SSL con Let's Encrypt**
+3. **Configurar SSL con Let's Encrypt**
 ```bash
 sudo yum install -y certbot python3-certbot-apache
-sudo certbot --apache -d your-domain.com
+sudo certbot --apache -d <dominio.duckdns.org> --email <email@example.com> --agree-tos
 ```
 
-3. **Configurar archivos estáticos**
+4. **Configurar y verificar el VirtualHost**
+
 ```bash
-sudo cp -r src/main/resources/static/* /var/www/html/
+sudo nano /etc/httpd/conf.d/myapp.conf
+
+<IfModule mod_ssl.c>
+<VirtualHost *:443>
+    ServerName <dominio>.duckdns.org
+    DocumentRoot /var/www/html/myapp
+    
+    <Directory /var/www/html/myapp>
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+        
+        RewriteEngine On
+        RewriteBase /
+        RewriteRule ^index\.html$ - [L]
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteCond %{REQUEST_FILENAME} !-d
+        RewriteRule . /index.html [L]
+    </Directory>
+    
+    ErrorLog /var/log/httpd/myapp-error.log
+    CustomLog /var/log/httpd/myapp-access.log combined
+    
+    # SSL Configuration
+    SSLCertificateFile /etc/letsencrypt/live/<dominio>.duckdns.org/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/<dominio>.duckdns.org/privkey.pem
+    Include /etc/letsencrypt/options-ssl-apache.conf
+</VirtualHost>
+</IfModule>
 ```
+5. **Configurar archivos estáticos**
+
+Se debe guardar los archivos estáticos en /var/www/html
+
+```bash
+sudo mkdir -p /var/www/html/myapp
+
+# Crear index.html, login.html, archivos javascript, etc
+nano /var/www/html/myapp/index.html
+```
+
+**Nota**: Los fetch (o llamados al backend) deben usar la url del dominio del backend <dominio_back>.duckdns.org
+
+6. **Acceder en el navegador** 
+
+`https://<dominio_front>.duckdns.org`
 
 ### Configuración del Servidor Spring (Backend)
 
-1. **Configurar SSL para Spring Boot**
-```bash
-# Generar certificado para el backend
-sudo certbot certonly --standalone -d api.your-domain.com
+#### Subir la aplicación con docker
+
+(Mismos pasos realizados en [Taller 5](https://github.com/CamilaTorres08/Taller5_AREP.git))
+
+```
+docker run -d --name taller6 --restart unless-stopped -p 8080:8080 -e SPRING_DATASOURCE_URL="jdbc:mysql://<IP_EC2_DB>/taller5?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" -e SPRING_DATASOURCE_USERNAME=<USUARIO> -e SPRING_DATASOURCE_PASSWORD=<CONTRASEÑA> <REPOSITORIO_IMAGEN>
 ```
 
-2. **Configurar application.properties para producción**
-```properties
-server.port=8443
-server.ssl.key-store=/etc/letsencrypt/live/api.your-domain.com/keystore.p12
-server.ssl.key-store-password=your-password
-server.ssl.key-store-type=PKCS12
+#### Configurar el certificado
+
+1. **Instalar Nginx**
+
+```bash
+sudo yum install -y nginx
+sudo systemctl start nginx
+sudo systemctl enable nginx
 ```
+2. **Configurar HTTP en Nginx**
+
+```bash
+sudo nano /etc/nginx/conf.d/springboot.conf
+
+upstream springboot {
+    server localhost:8080;
+}
+
+server {
+    listen 80;
+    server_name miapp-backend.duckdns.org;
+    
+    location / {
+        proxy_pass http://springboot;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+3. **Abrir puertos en Security Groups** 
+
+```
+- HTTP (80) - 0.0.0.0/0
+- HTTPS (443) - 0.0.0.0/0
+```
+
+4. **Configurar SSL para Spring Boot**
+```bash
+sudo dnf install -y certbot python3-certbot-nginx
+# Generar certificado para el backend
+sudo certbot certonly --standalone -d <dominio_back>.duckdns.org
+```
+
+5. **Probar**
+```
+https://<miapp-backend>.duckdns.org
+```
+
 
 ## API Endpoints
 
@@ -215,19 +365,19 @@ server.ssl.key-store-type=PKCS12
 
 ## Pruebas
 
-### Ejecutar todas las pruebas
+### Pruebas manuales
+
+
+
+### Pruebas automáticas
+
+Se incluye pruebas con JUnit y Mockito para validar el funcionamiento del framework. 
+Las pruebas de unidad y de contexto están en `src/test/java/...`.
+
+#### Ejecutar todas las pruebas
+
 ```bash
 mvn test
-```
-
-### Ejecutar pruebas específicas
-```bash
-mvn test -Dtest=PropertyControllerTest
-```
-
-### Pruebas de integración
-```bash
-mvn verify
 ```
 
 ## Funcionalidades de la Aplicación
@@ -249,26 +399,6 @@ mvn verify
 - **Modales** para edición y visualización
 - **Validación en tiempo real**
 - **Manejo de errores** con mensajes informativos
-
-## Configuración de Seguridad
-
-### Variables de Entorno Requeridas
-```bash
-export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/taller6"
-export MYSQL_USER="your-username"
-export MYSQL_PASSWORD="your-password"
-```
-
-### Configuración de CORS
-```java
-configuration.setAllowedOrigins(Arrays.asList("https://your-frontend-domain.com"));
-configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-configuration.setAllowCredentials(true);
-```
-
-## Licencia
-
-Este proyecto está bajo la Licencia MIT - ver el archivo [LICENSE](LICENSE) para más detalles.
 
 ## Autores
 
