@@ -341,6 +341,10 @@ https://<miapp-backend>.duckdns.org
 ```
 
 
+https://github.com/user-attachments/assets/24df3f83-e8ec-4e3c-b517-908330d6aaa3
+
+
+
 ## API Endpoints
 
 ### Autenticación
@@ -366,6 +370,10 @@ https://<miapp-backend>.duckdns.org
 ## Pruebas
 
 ### Pruebas manuales
+
+
+
+https://github.com/user-attachments/assets/38f08dad-1253-453c-b2a3-f46da99426aa
 
 
 
