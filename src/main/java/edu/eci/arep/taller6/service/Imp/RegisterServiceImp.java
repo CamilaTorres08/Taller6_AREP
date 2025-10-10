@@ -23,6 +23,11 @@ public class RegisterServiceImp implements RegisterService {
         this.encoder = enc;
     }
 
+    /**
+     * Register new user into the system
+     * @param dto User data
+     * @return new user
+     */
     public NewUserDTO register(UserDTO dto){
         Optional<SystemUser> u = userRepository.findByUsername(dto.getUsername());
         if(u.isPresent()){

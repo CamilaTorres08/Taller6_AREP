@@ -22,10 +22,21 @@ public class RegisterController {
         this.registerService = service;
     }
 
+    /**
+     * Register a new user
+     * @param dto user data
+     * @return new user
+     */
     @PostMapping
     public ResponseEntity<NewUserDTO> register(@Valid @RequestBody UserDTO dto){
         return ResponseEntity.ok(registerService.register(dto));
     }
+
+    /**
+     * Gets user information
+     * @param auth the authentication information
+     * @return the user information
+     */
     @GetMapping("/me")
     public Map<String, Object> me(Authentication auth) {
         return Map.of(

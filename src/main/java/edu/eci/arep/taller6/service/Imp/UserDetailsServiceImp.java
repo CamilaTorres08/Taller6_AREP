@@ -20,6 +20,12 @@ public class UserDetailsServiceImp implements UserDetailsService {
     public UserDetailsServiceImp(UserRepository uRep){
         this.userRepository = uRep;
     }
+
+    /**
+     * Gets an existing user by username
+     * @param username name of the user
+     * @return the user if exist
+     */
     public UserDetails loadUserByUsername(String username) {
         Optional<SystemUser> u = userRepository.findByUsername(username);
         if(!u.isPresent()){
